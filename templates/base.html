@@ -9,23 +9,22 @@
         .bg-main { background-color: var(--main-color) !important; }
         .text-main { color: var(--main-color) !important; }
         .btn-main { background-color: var(--main-color); color: white; }
-        .btn-main:hover { background-color: #007700; color: white; }
-        .logo-box { width: 80px; height: 40px; background: rgba(255,255,255,0.2); border: 1px dashed white; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+        .btn-main:hover { background-color: #00ff00; color: white; }
     </style>
 </head>
 <body class="bg-light">
 <nav class="navbar navbar-expand-lg navbar-dark bg-main mb-4 shadow">
     <div class="container">
         <img src="{{ url_for('static', filename='eichenkreuz.png') }}" height="50px">
-        <a class="navbar-brand fw-bold text-center" href="/">Ordnungspunkte-Verwaltung</a>
+        <a class="navbar-brand fw-bold justify-content-center" href="/">Ordnungspunkte-Verwaltung</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link text-white" href="/">Eingabe</a></li>
-                <li class="nav-item"><a class="nav-link text-white" href="/auswertung">Auswertung</a></li>
-                <li class="nav-item"><a class="nav-link text-white fw-bold" href="/settings">⚙️ Einstellungen</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="/">Start</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="/auswertung">Punktestand</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="/settings">Konfiguration</a></li>
             </ul>
         </div>
         <img src="{{ url_for('static', filename='hfz.png') }}" height="50px">
