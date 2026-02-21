@@ -7,12 +7,12 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-# --- MODELLE ---
+# Init tables
 
 class Room(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.Text, default="") # NEU: Was geputzt werden soll
+    description = db.Column(db.Text, default="")
     weight_dry = db.Column(db.Float, default=0.5)
     scores = db.relationship('Score', backref='room', lazy=True, cascade="all, delete-orphan")
 
@@ -76,7 +76,7 @@ def auswertung():
         for s in scores:
             if not s.task: continue
             
-            # Donnerstags-Multiplikator
+            # Thursday is "Punkte-Tag" -> everything is doubled to get the participants motivated again
             multiplier = 2 if s.day == 'Donnerstag' else 1
             
             current_points = s.points * multiplier
@@ -137,7 +137,7 @@ def settings():
         db.session.commit()
         return redirect(url_for('settings'))
     
-    # Summen für die Anzeige in der Liste berechnen
+    # Get sums to display above list
     cat_sums = {
         'Feucht': sum(t.max_points for t in tasks if t.category == 'Feucht'),
         'Trocken': sum(t.max_points for t in tasks if t.category == 'Trocken'),
@@ -153,11 +153,11 @@ def delete_task(task_id):
     db.session.commit()
     return redirect(url_for('settings'))
 
-# --- SETUP ---
+# DB-Setup
 def setup_db():
     with app.app_context():
         db.create_all()
-        if not Task.query.first():
+        if not Task.query.first(): # Dict contains the default parameters. Once others are saved to ordnung.db these are ignored, even on restart
             data = {
                 'Feucht': {'Duschen': 4, 'Toiletten innen': 1, 'Toilettenbrillen': 2, 'Toilettenkabine': 2, 'Mülleimer': 2, 'Oberflächen': 3, 'Boden': 4, 'Wände': 1, 'Spinnweben': 1, 'hinter Türen': 2, 'Sonstige': 3},
                 'Trocken': {'Spinnweben': 2, 'Fußleisten': 2, 'Boden': 4, 'Oberflächen': 3, 'Ecken': 2, 'Objekte im Raum': 3, 'Türen': 2, 'Besenschränke': 2, 'Mülleimer': 2, 'Sonstige': 3},
