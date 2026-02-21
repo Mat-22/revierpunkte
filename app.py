@@ -113,7 +113,7 @@ def view_room(room_id):
                         else:
                             db.session.add(Score(room_id=room.id, task_id=task.id, day=day, time_of_day=time, points=points, comment=c_val))
         db.session.commit()
-        return redirect(url_for('view_room', room_id=room.id))
+        return redirect('/')
 
     scores = Score.query.filter_by(room_id=room.id).all()
     score_data = {f"{s.day}_{s.time_of_day}_{s.task_id}": s for s in scores}
