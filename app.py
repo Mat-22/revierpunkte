@@ -1,10 +1,38 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "ordnung"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+
+ADMIN_USERNAME = "admin"
+# Replace "passwort" with your desired password (or load hash from env in production)
+app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("ordnung26")
+
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+        self.username = ADMIN_USERNAME
+
+    def get_id(self):
+        return str(self.id)
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    if str(user_id) == "admin":
+        return User("admin")
+    return None
+
+
 db = SQLAlchemy(app)
 
 # Init tables
@@ -39,6 +67,7 @@ class Score(db.Model):
 # --- ROUTEN ---
 
 @app.route('/', methods=['GET', 'POST'])
+@login_required
 def index():
     if request.method == 'POST':
         for room in Room.query.all():
@@ -54,12 +83,14 @@ def index():
     return render_template('index.html', rooms=rooms)
 
 @app.route('/add_room', methods=['POST'])
+@login_required
 def add_room():
     db.session.add(Room(name="Neues Zimmer"))
     db.session.commit()
     return redirect(url_for('index'))
 
 @app.route('/delete_room/<int:id>')
+@login_required
 def delete_room(id):
     room = Room.query.get_or_404(id)
     db.session.delete(room)
@@ -67,6 +98,7 @@ def delete_room(id):
     return redirect(url_for('index'))
 
 @app.route('/auswertung')
+@login_required
 def auswertung():
     rooms = Room.query.all()
     results = []
@@ -93,6 +125,7 @@ def auswertung():
     return render_template('auswertung.html', results=results)
 
 @app.route('/room/<int:room_id>', methods=['GET', 'POST'])
+@login_required
 def view_room(room_id):
     room = Room.query.get_or_404(room_id)
     days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']
@@ -121,6 +154,7 @@ def view_room(room_id):
     return render_template('room.html', room=room, days=days, cat_tasks=cat_tasks, score_data=score_data)
 
 @app.route('/settings', methods=['GET', 'POST'])
+@login_required
 def settings():
     tasks = Task.query.all()
     if request.method == 'POST':
@@ -147,6 +181,7 @@ def settings():
     return render_template('settings.html', tasks=tasks, cat_sums=cat_sums)
 
 @app.route('/settings/delete_task/<int:task_id>')
+@login_required
 def delete_task(task_id):
     Score.query.filter_by(task_id=task_id).delete()
     db.session.delete(Task.query.get(task_id))
@@ -166,6 +201,33 @@ def setup_db():
             for cat, t_dict in data.items():
                 for name, mp in t_dict.items(): db.session.add(Task(category=cat, name=name, max_points=mp))
             db.session.commit()
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password", "")
+        if (
+            username == ADMIN_USERNAME
+            and check_password_hash(app.config["ADMIN_PASSWORD_HASH"], password)
+        ):
+            user = User("admin")
+            login_user(user)
+            flash("Erfolgreich angemeldet", "success")
+            next_page = request.args.get("next") or url_for("index")
+            return redirect(next_page)
+        flash("Ungültige Zugangsdaten", "danger")
+    return render_template("login.html")
+
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    flash("Abgemeldet", "info")
+    return redirect(url_for("login"))
 
 if __name__ == '__main__':
     setup_db()
