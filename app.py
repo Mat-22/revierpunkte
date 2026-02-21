@@ -135,7 +135,7 @@ def settings():
             db.session.add(Task(category=new_cat, name=new_name, max_points=int(new_max)))
         
         db.session.commit()
-        return redirect(url_for('settings'))
+        return redirect('/')
     
     # Get sums to display above list
     cat_sums = {
