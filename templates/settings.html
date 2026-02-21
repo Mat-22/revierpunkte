@@ -2,23 +2,23 @@
 {% block content %}
 
 <style>
-    .row-feucht { background-color: rgba(0, 123, 255, 0.05); } /* Zartes Blau */
-    .row-trocken { background-color: rgba(255, 193, 7, 0.05); } /* Zartes Gelb */
-    .row-zimmer { background-color: rgba(108, 117, 125, 0.05); } /* Zartes Grau */
+    .row-feucht { background-color: rgba(0, 123, 255, 0.05); }
+    .row-trocken { background-color: rgba(255, 193, 7, 0.05); }
+    .row-zimmer { background-color: rgba(108, 117, 125, 0.05); }
     
     .badge-feucht { background-color: #007bff; color: white; }
     .badge-trocken { background-color: #ffc107; color: #212529; }
     .badge-zimmer { background-color: #6c757d; color: white; }
 </style>
 
-<h2 class="text-main mb-4">Einstellungen</h2>
+<h2 class="text-main mb-4">Konfiguration</h2>
 
 <div class="row mb-4">
     {% for cat, summe in cat_sums.items() %}
     <div class="col-md-4">
         <div class="card border-0 shadow-sm bg-light text-center p-2">
-            <div class="small text-muted fw-bold">{{ cat }} Gesamt</div>
-            <div class="h4 mb-0 text-main">{{ summe }} <small class="fs-6">Pkt.</small></div>
+            <div class="small text-muted fw-bold">{{ cat }}</div>
+            <div class="h4 mb-0 text-main">{{ summe }}</div>
         </div>
     </div>
     {% endfor %}
@@ -31,9 +31,9 @@
     <thead class="table-dark">
         <tr>
             <th>Kategorie</th>
-            <th>Name der Aufgabe</th>
+            <th>Kriterium</th>
             <th>Max. Punkte</th>
-            <th>Aktion</th>
+            <th>Entfernen</th>
         </tr>
     </thead>
     <tbody>
@@ -50,19 +50,19 @@
             <td>
                 <div class="input-group input-group-sm w-75">
                     <input type="number" name="task_max_{{ task.id }}" class="form-control border-0 bg-transparent fw-bold" value="{{ task.max_points }}">
-                    <span class="input-group-text bg-transparent border-0">Pkt.</span>
+                    <span class="input-group-text bg-transparent border-0">Höchstwert anpassen</span>
                 </div>
             </td>
             <td>
-                <a href="/settings/delete_task/{{ task.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Löschen?')">
-                    <i class="bi bi-trash"></i> Löschen
+                <a href="/settings/delete_task/{{ task.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Kategorie wird entfernt')">
+                    <img src="{{ url_for('static', filename='trash.svg') }}"> Löschen
                 </a>
             </td>
         </tr>
         {% endfor %}
         
-        <tr class="table-success border-top-3">
-            <td colspan="4" class="small fw-bold px-3">NEUE AUFGABE HINZUFÜGEN</td>
+        <tr class="table-success border-main border-top-3">
+            <td colspan="4" class="small fw-bold text-main px-3">Kategorie anlegen:</td>
         </tr>
         <tr class="table-success">
             <td>
@@ -74,12 +74,12 @@
             </td>
             <td><input type="text" name="new_name" class="form-control form-control-sm" placeholder="Name der neuen Aufgabe..."></td>
             <td><input type="number" name="new_max" class="form-control form-control-sm" placeholder="Max"></td>
-            <td><button type="submit" class="btn btn-sm btn-success w-100">Hinzufügen</button></td>
+            <td><button type="submit" class="btn btn-sm btn-main w-100">Hinzufügen</button></td>
         </tr>
     </tbody>
 </table>
         </div>
     </div>
-    <div class="text-center mt-4 mb-5"><button type="submit" class="btn btn-main btn-lg px-5">Alle Aufgaben speichern</button></div>
+    <div class="text-center mt-4 mb-5"><button type="submit" class="btn btn-main btn-lg px-5">Sichern</button></div>
 </form>
 {% endblock %}
