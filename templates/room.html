@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-4 border-0 shadow-sm bg-light">
+    <div class="card-body">
+        <h2 class="text-main">{{ room.name }}</h2>
+        {% if room.description %}
+            <p class="text-muted mb-0"><strong>Reinigungsplan:</strong> {{ room.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="POST">
+    <div class="accordion shadow" id="dayAccordion">
+        {% for day in days %}
+        <div class="accordion-item {% if day == 'Donnerstag' %}border border-warning border-3{% endif %}">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold {% if day == 'Donnerstag' %}bg-warning bg-opacity-10{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ day }}">
+                    {{ day }} {% if day == 'Donnerstag' %} <span class="badge bg-danger ms-2">DOUBLE POINTS</span> {% endif %}
+                </button>
+            </h2>
+            <div id="collapse{{ day }}" class="accordion-collapse collapse" data-bs-parent="#dayAccordion">
+                <div class="accordion-body">
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <h5 class="text-main border-bottom pb-1">Vormittag (VM)</h5>
+                            {% for cat in ['Feucht', 'Trocken', 'Zimmer'] %}
+                                <div class="small fw-bold text-secondary mt-3 mb-1 uppercase">{{ cat }}</div>
+                                {% for t in cat_tasks[cat] %}
+                                    {% set key = day ~ "_VM_" ~ t.id %}
+                                    <div class="row g-1 mb-2 align-items-center">
+                                        <div class="col-5 small">{{ t.name }}</div>
+                                        <div class="col-3">
+                                            <div class="input-group input-group-sm">
+                                                <input type="number" name="p_{{ key }}" class="form-control" min="0" max="{{ t.max_points }}" value="{{ score_data[key].points if key in score_data else '' }}">
+                                                <span class="input-group-text bg-white fw-bold">/ {{ t.max_points }}</span>
+                                            </div>
+                                        </div>
+                                            <div class="col-4">
+                                            <textarea 
+                                            name="c_{{ key }}" 
+                                            class="form-control form-control-sm" 
+                                            placeholder="Grund für Abzüge..." 
+                                            rows="1" 
+                                            style="resize: vertical; min-height: 31px; font-size: 0.85rem;"
+                                        >{{ score_data[key].comment if key in score_data else '' }}</textarea>
+                                            </div>
+                                    </div>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-main border-bottom pb-1">Nachmittag (NM)</h5>
+                            <div class="small fw-bold text-secondary mt-3 mb-1">ZIMMER</div>
+                            {% for t in cat_tasks['Zimmer'] %}
+                                {% set key = day ~ "_NM_" ~ t.id %}
+                                <div class="row g-1 mb-2 align-items-center">
+                                    <div class="col-5 small">{{ t.name }}</div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" name="p_{{ key }}" class="form-control" min="0" max="{{ t.max_points }}" value="{{ score_data[key].points if key in score_data else '' }}">
+                                            <span class="input-group-text bg-white fw-bold">/ {{ t.max_points }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="text" name="c_{{ key }}" class="form-control form-control-sm" placeholder="Notiz" value="{{ score_data[key].comment if key in score_data else '' }}">
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="sticky-bottom bg-white p-3 border-top mt-4 text-center">
+        <button type="submit" class="btn btn-main btn-lg px-5 shadow">Punkte speichern</button>
+    </div>
+</form>
+{% endblock %}

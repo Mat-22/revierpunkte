@@ -1,0 +1,172 @@
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.secret_key = "ordnung_key_2024_v5"
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung_v5.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db = SQLAlchemy(app)
+
+# --- MODELLE ---
+
+class Room(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, default="") # NEU: Was geputzt werden soll
+    weight_dry = db.Column(db.Float, default=0.5)
+    scores = db.relationship('Score', backref='room', lazy=True, cascade="all, delete-orphan")
+
+    @property
+    def weight_wet(self):
+        return round(1.0 - self.weight_dry, 2)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    category = db.Column(db.String(50), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    max_points = db.Column(db.Integer, nullable=False)
+
+class Score(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    room_id = db.Column(db.Integer, db.ForeignKey('room.id'), nullable=False)
+    task_id = db.Column(db.Integer, db.ForeignKey('task.id'), nullable=False)
+    day = db.Column(db.String(20), nullable=False)
+    time_of_day = db.Column(db.String(10), nullable=False)
+    points = db.Column(db.Integer, default=0)
+    comment = db.Column(db.String(255), default="")
+    task = db.relationship('Task')
+
+# --- ROUTEN ---
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    if request.method == 'POST':
+        for room in Room.query.all():
+            room.name = request.form.get(f'name_{room.id}')
+            room.description = request.form.get(f'desc_{room.id}') # Beschreibung speichern
+            weight_val = request.form.get(f'weight_{room.id}')
+            if weight_val: room.weight_dry = float(weight_val) / 100
+        db.session.commit()
+        flash("Zimmerdaten erfolgreich aktualisiert", "success")
+        return redirect(url_for('index'))
+    
+    rooms = Room.query.all()
+    return render_template('index.html', rooms=rooms)
+
+@app.route('/add_room', methods=['POST'])
+def add_room():
+    db.session.add(Room(name="Neues Zimmer"))
+    db.session.commit()
+    return redirect(url_for('index'))
+
+@app.route('/delete_room/<int:id>')
+def delete_room(id):
+    room = Room.query.get_or_404(id)
+    db.session.delete(room)
+    db.session.commit()
+    return redirect(url_for('index'))
+
+@app.route('/auswertung')
+def auswertung():
+    rooms = Room.query.all()
+    results = []
+    for room in rooms:
+        total = 0
+        scores = Score.query.filter_by(room_id=room.id).all()
+        for s in scores:
+            if not s.task: continue
+            
+            # Donnerstags-Multiplikator
+            multiplier = 2 if s.day == 'Donnerstag' else 1
+            
+            current_points = s.points * multiplier
+            
+            if s.task.category == 'Feucht':
+                total += current_points * room.weight_wet
+            elif s.task.category == 'Trocken':
+                total += current_points * room.weight_dry
+            else: 
+                total += current_points
+        results.append({'room': room, 'total': round(total, 2)})
+    
+    results = sorted(results, key=lambda x: x['total'], reverse=True)
+    return render_template('auswertung.html', results=results)
+
+@app.route('/room/<int:room_id>', methods=['GET', 'POST'])
+def view_room(room_id):
+    room = Room.query.get_or_404(room_id)
+    days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']
+    tasks = Task.query.all()
+
+    if request.method == 'POST':
+        for day in days:
+            for time in ['VM', 'NM']:
+                for task in tasks:
+                    if task.category in ['Feucht', 'Trocken'] and time == 'NM': continue
+                    p_val = request.form.get(f"p_{day}_{time}_{task.id}")
+                    c_val = request.form.get(f"c_{day}_{time}_{task.id}", "")
+                    if p_val is not None and p_val != "":
+                        points = min(int(p_val), task.max_points)
+                        score = Score.query.filter_by(room_id=room.id, task_id=task.id, day=day, time_of_day=time).first()
+                        if score:
+                            score.points, score.comment = points, c_val
+                        else:
+                            db.session.add(Score(room_id=room.id, task_id=task.id, day=day, time_of_day=time, points=points, comment=c_val))
+        db.session.commit()
+        return redirect(url_for('view_room', room_id=room.id))
+
+    scores = Score.query.filter_by(room_id=room.id).all()
+    score_data = {f"{s.day}_{s.time_of_day}_{s.task_id}": s for s in scores}
+    cat_tasks = {cat: [t for t in tasks if t.category == cat] for cat in ['Feucht', 'Trocken', 'Zimmer']}
+    return render_template('room.html', room=room, days=days, cat_tasks=cat_tasks, score_data=score_data)
+
+@app.route('/settings', methods=['GET', 'POST'])
+def settings():
+    tasks = Task.query.all()
+    if request.method == 'POST':
+        for task in tasks:
+            task.name = request.form.get(f'task_name_{task.id}')
+            task.max_points = int(request.form.get(f'task_max_{task.id}'))
+        
+        new_cat = request.form.get('new_cat')
+        new_name = request.form.get('new_name')
+        new_max = request.form.get('new_max')
+        if new_cat and new_name and new_max:
+            db.session.add(Task(category=new_cat, name=new_name, max_points=int(new_max)))
+        
+        db.session.commit()
+        return redirect(url_for('settings'))
+    
+    # Summen für die Anzeige in der Liste berechnen
+    cat_sums = {
+        'Feucht': sum(t.max_points for t in tasks if t.category == 'Feucht'),
+        'Trocken': sum(t.max_points for t in tasks if t.category == 'Trocken'),
+        'Zimmer': sum(t.max_points for t in tasks if t.category == 'Zimmer')
+    }
+    
+    return render_template('settings.html', tasks=tasks, cat_sums=cat_sums)
+
+@app.route('/settings/delete_task/<int:task_id>')
+def delete_task(task_id):
+    Score.query.filter_by(task_id=task_id).delete()
+    db.session.delete(Task.query.get(task_id))
+    db.session.commit()
+    return redirect(url_for('settings'))
+
+# --- SETUP ---
+def setup_db():
+    with app.app_context():
+        db.create_all()
+        if not Task.query.first():
+            data = {
+                'Feucht': {'Duschen': 4, 'Toiletten innen': 1, 'Toilettenbrillen': 2, 'Toilettenkabine': 2, 'Mülleimer': 2, 'Oberflächen': 3, 'Boden': 4, 'Wände': 1, 'Spinnweben': 1, 'hinter Türen': 2, 'Sonstige': 3},
+                'Trocken': {'Spinnweben': 2, 'Fußleisten': 2, 'Boden': 4, 'Oberflächen': 3, 'Ecken': 2, 'Objekte im Raum': 3, 'Türen': 2, 'Besenschränke': 2, 'Mülleimer': 2, 'Sonstige': 3},
+                'Zimmer': {'Waschbecken/Spiegel/etc': 2, 'Ecken': 2, 'Fußleisten': 2, 'Tür': 2, 'unter Betten': 2, 'Spinnweben': 1, 'Möbel Position': 2, 'Mülleimer': 2, 'Nur notwendiges im Zimmer': 2, 'Oberflächen sauber': 2, 'Boden sauber': 3, 'Sonstige': 3}
+            }
+            for cat, t_dict in data.items():
+                for name, mp in t_dict.items(): db.session.add(Task(category=cat, name=name, max_points=mp))
+            db.session.commit()
+
+if __name__ == '__main__':
+    setup_db()
+    app.run(debug=True)
