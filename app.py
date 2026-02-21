@@ -87,7 +87,7 @@ def auswertung():
                 total += current_points * room.weight_dry
             else: 
                 total += current_points
-        results.append({'room': room, 'total': round(total, 2)})
+        results.append({'room': room, 'total': float(round(total, 2))})
     
     results = sorted(results, key=lambda x: x['total'], reverse=True)
     return render_template('auswertung.html', results=results)
