@@ -3,7 +3,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="text-main">Zimmerverwaltung</h2>
     <form action="/add_room" method="POST">
-        <button type="submit" class="btn btn-success">+ Zimmer hinzufügen</button>
+        <button type="submit" class="btn btn-main">+ Zimmer hinzufügen</button>
     </form>
 </div>
 
@@ -14,18 +14,18 @@
             <div class="card shadow border-0">
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Zimmer Name</label>
+                        <label class="form-label fw-bold small">Zimmer bzw. Burg</label>
                         <input type="text" name="name_{{ room.id }}" class="form-control" value="{{ room.name }}">
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-secondary">Was soll hier geputzt werden? (Beschreibung)</label>
-                        <textarea name="desc_{{ room.id }}" class="form-control" rows="2" placeholder="z.B. Nur Fenster und Oberflächen...">{{ room.description }}</textarea>
+                        <label class="form-label fw-bold small text-secondary">Revier</label>
+                        <textarea name="desc_{{ room.id }}" class="form-control" rows="2">{{ room.description }}</textarea>
                     </div>
 
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="small fw-bold">Trockenrevier %</label>
+                            <label class="small fw-bold">Trocken (%)</label>
                             <input type="number" name="weight_{{ room.id }}" class="form-control form-control-sm" value="{{ (room.weight_dry * 100)|int }}" min="0" max="100">
                         </div>
                         <div class="col-6 text-muted small mt-4 text-end">
@@ -34,14 +34,14 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <a href="/room/{{ room.id }}" class="btn btn-main flex-grow-1">Punkte erfassen</a>
-                        <a href="/delete_room/{{ room.id }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Löschen?')">🗑️</a>
+                        <a href="/room/{{ room.id }}" class="btn btn-main flex-grow-1">Punktung</a>
+                        <a href="/delete_room/{{ room.id }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Zimmer wird gelöscht')"><img src="{{ url_for('static', filename='trash.svg') }}"></a>
                     </div>
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
-    <div class="text-center mt-4"><button type="submit" class="btn btn-main btn-lg px-5 shadow">Zimmerdaten speichern</button></div>
+    <div class="text-center mt-4"><button type="submit" class="btn btn-main btn-lg px-5 shadow">Zimmer sichern</button></div>
 </form>
 {% endblock %}
