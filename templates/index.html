@@ -25,11 +25,11 @@
 
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="small fw-bold">Trocken (%)</label>
+                            <label class="small fw-bold">Trockenrevier (%)</label>
                             <input type="number" name="weight_{{ room.id }}" class="form-control form-control-sm" value="{{ (room.weight_dry * 100)|int }}" min="0" max="100">
                         </div>
                         <div class="col-6 text-muted small mt-4 text-end">
-                            Feucht: {{ (room.weight_wet * 100)|int }}%
+                            Feuchtrevier: {{ (room.weight_wet * 100)|int }}%
                         </div>
                     </div>
 
