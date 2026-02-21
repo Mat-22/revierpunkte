@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 class="text-main border-bottom pb-2 mb-4">Automatische Wochenauswertung</h2>
+<h2 class="text-main border-bottom pb-2 mb-4">Auswertung</h2>
 <div class="table-responsive shadow-sm rounded">
     <table class="table table-hover bg-white mb-0 text-center align-middle">
         <thead class="bg-main text-white">
             <tr>
                 <th>Platz</th>
                 <th>Zimmer</th>
-                <th>Berechnete Punkte (Gewichtet)</th>
+                <th>Punktestand</th>
             </tr>
         </thead>
         <tbody>
             {% for res in results %}
             <tr>
-                <td><span class="badge {% if loop.index == 1 %}bg-warning text-dark{% else %}bg-light text-dark{% endif %} fs-6">{{ loop.index }}</span></td>
+                <td><span class="badge {% if loop.index == 1 %}bg-main text-white{% else %}bg-light text-dark{% endif %} fs-6">{{ loop.index }}</span></td>
                 <td class="fw-bold">{{ res.room.name }}</td>
                 <td class="text-main fs-5 fw-bold">{{ res.total }}</td>
             </tr>
