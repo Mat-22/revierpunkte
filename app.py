@@ -9,7 +9,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 with open("static/pw.txt", "r") as file:
-    pw = file.read().strip()
+    pw = file.readline().strip()
+print(pw)
 
 ADMIN_USERNAME = "admin"
 app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash(pw)
