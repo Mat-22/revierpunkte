@@ -1,7 +1,8 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, send_file, current_app
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+import os
 
 app = Flask(__name__)
 app.secret_key = "ordnung"
@@ -230,6 +231,12 @@ def logout():
     logout_user()
     flash("Abgemeldet", "info")
     return redirect(url_for("login"))
+
+@app.route("/export")
+@login_required
+def export():
+    db_path = os.path.join(current_app.instance_path, 'ordnung.db')
+    return send_file(db_path, as_attachment=True, download_name='ordnung.db')
 
 if __name__ == '__main__':
     setup_db()
