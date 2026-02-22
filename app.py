@@ -8,10 +8,11 @@ app.secret_key = "ordnung"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+with open("static/pw.txt", "r") as file:
+    pw = file.read().strip()
 
 ADMIN_USERNAME = "admin"
-# Replace "passwort" with your desired password (or load hash from env in production)
-app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("ordnung26")
+app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash(pw)
 
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
