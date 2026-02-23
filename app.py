@@ -3,15 +3,27 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
+import socket
+
+PORT = input("Port:")
+if not PORT:
+    PORT = 1234
+else:
+    try:
+        PORT = int(PORT)
+    except:
+        print("Kein gültiger Port, setze 1234")
+        PORT = 1234
+
+with open("static/pw.txt", "r") as file:
+    pw = file.readline().strip()
+print(f"Starte Server auf {socket.gethostname()}:{PORT} mit Passwort '{pw}'")
 
 app = Flask(__name__)
 app.secret_key = "ordnung"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-with open("static/pw.txt", "r") as file:
-    pw = file.readline().strip()
-print(pw)
 
 ADMIN_USERNAME = "admin"
 app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash(pw)
@@ -240,4 +252,4 @@ def export():
 
 if __name__ == '__main__':
     setup_db()
-    app.run(debug=True, host="0.0.0.0")
+    app.run(debug=False, host="0.0.0.0", port=PORT)
