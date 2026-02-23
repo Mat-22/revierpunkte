@@ -3,17 +3,12 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
+import sys
 import socket
 
-PORT = input("Port:")
-if not PORT:
-    PORT = 1234
-else:
-    try:
-        PORT = int(PORT)
-    except:
-        print("Kein gültiger Port, setze 1234")
-        PORT = 1234
+PORT = 1234
+if len(sys.argv)>1:
+    PORT = int(sys.argv[-1])
 
 with open("static/pw.txt", "r") as file:
     pw = file.readline().strip()
