@@ -246,6 +246,13 @@ def export():
     db_path = os.path.join(current_app.instance_path, 'ordnung.db')
     return send_file(db_path, as_attachment=True, download_name='ordnung.db')
 
+@app.route("/del")
+@login_required
+def resetdb():
+    db.session.query(Room).delete()
+    db.session.commit()
+    return redirect(url_for("index"))
+
 if __name__ == '__main__':
     setup_db()
     app.run(debug=False, host="0.0.0.0", port=PORT)
