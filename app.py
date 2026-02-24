@@ -6,18 +6,19 @@ import os
 import sys
 import socket
 
-PORT = 1848
-if len(sys.argv)>1:
-    PORT = int(sys.argv[-1])
-
-with open("static/pw.txt", "r") as file:
-    pw = file.readline().strip()
-print(f"Starte Server auf {socket.gethostname()}:{PORT} mit Passwort '{pw}'")
-
 app = Flask(__name__)
 app.secret_key = "ordnung"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ordnung.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+PORT = 1848
+if len(sys.argv)>1:
+    PORT = int(sys.argv[-1])
+
+
+with open(os.path.join(os.path.dirname(__file__), "static" ,"pw.txt"), "r") as file:
+    pw = file.readline().strip()
+print(f"Starte Server auf {socket.gethostname()}:{PORT} mit Passwort '{pw}'")
 
 
 ADMIN_USERNAME = "admin"
