@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, sen
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime
 import os
 import sys
 import socket
@@ -244,7 +245,7 @@ def logout():
 @login_required
 def export():
     db_path = os.path.join(current_app.instance_path, 'ordnung.db')
-    return send_file(db_path, as_attachment=True, download_name='ordnung.db')
+    return send_file(db_path, as_attachment=True, download_name="ordnung_"+str(datetime.now().strftime("%d-%m-%Y@%H-%M-%S")+".db"))
 
 @app.route("/del")
 @login_required
