@@ -13,12 +13,21 @@ Die Anwendung wird von Flask gehostet und nutzt das Bootstrap-Framework
 + Die Datei `static/pw.txt` anlegen und ein Passwort in die erste Zeile hinzufügen
 
 # Ausführen
+## Direkt
 ```bash
 python3 app.py <port>
 ```
 Und im Browser auf `localhost:port` öffnen
 
-Um die mitgelieferte PWA zu nutzen die App mit cron starten und über chromium als App installieren
+Die App kann gut im screen oder via cron gestartet werden
+## Docker
++ Dockerimage mit den vorhandenen Dateien bauen oder von releases herunterladen
++ (mount-Verzeichnis für die Datenbank anlegen)
++ image mit port und bind starten
+
+    ```bash
+    docker run -d -p 1848:1848 -v $(pwd)/mountdir:/app/instance/ <image-ID>
+    ```
 
 # Verwendung
 Erstmaliger Aufruf -> Umleitung zum Login; Passwort eingeben
@@ -81,12 +90,21 @@ The application is hosted by Flask and uses the Bootstrap framework
 + Create the file `static/pw.txt` and add a password on the first line
 
 # Running
+## Directly
 ```bash
 python3 app.py <port>
 ```
 And open `localhost:port` in your browser
 
-To use the included PWA start the app with cron and install it via chromium as an app
+The Application can easily be run in a screen or using cron
+## Docker
++ Build docker imgage from files in the repository manually or download it from releases
++ (create mount directory for direct access to the db)
++ run docker container
+
+    ```bash
+    docker run -d -p 1848:1848 -v $(pwd)/mountdir:/app/instance/ <image-ID>
+    ```
 
 # Usage
 First visit -> Redirect to login; enter password
