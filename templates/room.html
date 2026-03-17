@@ -24,7 +24,7 @@
                         <div class="col-md-6 border-end">
                             <h5 class="text-main border-bottom pb-1">Vormittag</h5>
                             {% for cat in ['Feucht', 'Trocken', 'Zimmer'] %}
-                                <div class="small fw-bold text-secondary mt-3 mb-1 uppercase text-main">{{ cat }}</div>
+                                <div class="small fw-bold mt-3 mb-1 uppercase text-main">{{ cat }}</div>
                                 {% for t in cat_tasks[cat] %}
                                     {% set key = day ~ "_VM_" ~ t.id %}
                                     <div class="row g-1 mb-2 align-items-center">
@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-md-6">
                             <h5 class="text-main border-bottom pb-1">Nachmittag</h5>
-                            <div class="small fw-bold text-secondary mt-3 mb-1">Zimmer</div>
+                            <div class="small fw-bold text-main mt-3 mb-1">Zimmer</div>
                             {% for t in cat_tasks['Zimmer'] %}
                                 {% set key = day ~ "_NM_" ~ t.id %}
                                 <div class="row g-1 mb-2 align-items-center">
