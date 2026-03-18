@@ -23,7 +23,14 @@
                     <div class="row">
                         <div class="col-md-6 border-end">
                             <h5 class="text-main border-bottom pb-1">Vormittag</h5>
-                            {% for cat in ['Feucht', 'Trocken', 'Zimmer'] %}
+                            {% if weight == 1 %}
+                                {% set cats = ['Trocken', 'Zimmer'] %}
+                            {% elif weight == 0 %}
+                                {% set cats = ['Feucht', 'Zimmer'] %}
+                            {% else %}
+                                {% set cats = ['Feucht', 'Trocken', 'Zimmer'] %}
+                            {% endif %}
+                            {% for cat in cats %}
                                 <div class="small fw-bold mt-3 mb-1 uppercase text-main">{{ cat }}</div>
                                 {% for t in cat_tasks[cat] %}
                                     {% set key = day ~ "_VM_" ~ t.id %}
