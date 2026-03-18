@@ -66,6 +66,20 @@
                                     </div>
                                 </div>
                             {% endfor %}
+                                <div class="col mb-4 col-md-4 d-flex gap-2 w-100 mt-5">
+                                    <div class="card border-0 shadow-sm bg-light text-center p-2 flex-fill">
+                                        <div class="small text-muted fw-bold">Revier</div>
+                                        <div class="h4 mb-0 text-main">{{ ppd[day][0] }}</div>
+                                    </div>
+                                    <div class="card border-0 shadow-sm bg-light text-center p-2 flex-fill">
+                                        <div class="small text-muted fw-bold">Zimmer VM</div>
+                                        <div class="h4 mb-0 text-main">{{ ppd[day][1] }}</div>
+                                    </div>
+                                    <div class="card border-0 shadow-sm bg-light text-center p-2 flex-fill">
+                                        <div class="small text-muted fw-bold">Zimmer NM</div>
+                                        <div class="h4 mb-0 text-main">{{ ppd[day][2] }}</div>
+                                    </div>
+                                </div>
                         </div>
                     </div>
                 </div>
