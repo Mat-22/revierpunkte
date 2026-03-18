@@ -136,6 +136,36 @@ def auswertung():
     results = sorted(results, key=lambda x: x['total'], reverse=True)
     return render_template('auswertung.html', results=results)
 
+def getpointsperday(room_id):
+    room = Room.query.get(room_id)
+    percentage = room.weight_dry
+
+    scores = Score.query.filter_by(room_id=room.id).all()
+    tasks = {t.id: t for t in Task.query.all()}
+
+    dailyscores = dict()
+    days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag']
+    for day in days:
+        points = [0,0,0]
+        for score in scores:
+            task = tasks.get(score.task_id)
+            reached = score.points
+            if score.day == day:
+                if task.category == "Feucht":
+                    points[0] += reached * percentage
+                elif task.category == "Trocken":
+                    points[0] += reached * (1 - percentage)
+                else:
+                    if score.time_of_day == "VM":
+                        points[1] += reached
+                    else:
+                        points[2] += reached
+            if day == "Donnerstag":
+                points = [i*2 for i in points]
+        dailyscores[day] = points
+    return dailyscores
+
+
 @app.route('/room/<int:room_id>', methods=['GET', 'POST'])
 @login_required
 def view_room(room_id):
@@ -163,7 +193,7 @@ def view_room(room_id):
     scores = Score.query.filter_by(room_id=room.id).all()
     score_data = {f"{s.day}_{s.time_of_day}_{s.task_id}": s for s in scores}
     cat_tasks = {cat: [t for t in tasks if t.category == cat] for cat in ['Feucht', 'Trocken', 'Zimmer']}
-    return render_template('room.html', room=room, days=days, cat_tasks=cat_tasks, score_data=score_data)
+    return render_template('room.html', room=room, days=days, cat_tasks=cat_tasks, score_data=score_data, ppd=getpointsperday(room_id))
 
 @app.route('/settings', methods=['GET', 'POST'])
 @login_required
