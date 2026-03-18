@@ -146,7 +146,7 @@ def getpointsperday(room_id):
     dailyscores = dict()
     days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag']
     for day in days:
-        points = [0,0,0]
+        points = [0.0,0.0,0.0]
         for score in scores:
             task = tasks.get(score.task_id)
             reached = score.points
