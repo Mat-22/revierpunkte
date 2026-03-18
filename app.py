@@ -281,6 +281,7 @@ def export():
 @login_required
 def resetdb():
     db.session.query(Room).delete()
+    db.session.query(Score).delete()
     db.session.commit()
     return redirect(url_for("index"))
 
