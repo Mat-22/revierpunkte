@@ -181,7 +181,7 @@ def view_room(room_id):
                     p_val = request.form.get(f"p_{day}_{time}_{task.id}")
                     c_val = request.form.get(f"c_{day}_{time}_{task.id}", "")
                     if p_val is not None and p_val != "":
-                        points = min(int(p_val), task.max_points)
+                        points = min(float(p_val), task.max_points)
                         score = Score.query.filter_by(room_id=room.id, task_id=task.id, day=day, time_of_day=time).first()
                         if score:
                             score.points, score.comment = points, c_val
