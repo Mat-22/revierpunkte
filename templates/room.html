@@ -64,7 +64,7 @@
                                     <div class="col-5 small">{{ t.name }}</div>
                                     <div class="col-3">
                                         <div class="input-group input-group-sm">
-                                            <input type="number" name="p_{{ key }}" class="form-control" min="0" max="{{ t.max_points }}" value="{{ score_data[key].points if key in score_data else '' }}">
+                                            <input type="number" step="0.5" name="p_{{ key }}" class="form-control" min="0" max="{{ t.max_points }}" value="{{ score_data[key].points if key in score_data else '' }}">
                                             <span class="input-group-text bg-white fw-bold">/ {{ t.max_points }}</span>
                                         </div>
                                     </div>

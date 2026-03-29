@@ -162,7 +162,7 @@ def getpointsperday(room_id):
                         points[2] += reached
             if day == "Donnerstag":
                 points = [i*2 for i in points]
-        dailyscores[day] = points
+        dailyscores[day] = [round(i,2) for i in points]
     return dailyscores
 
 
