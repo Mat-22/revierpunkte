@@ -7,6 +7,9 @@ import os
 import sys
 import socket
 import matplotlib.pyplot as plt
+from io import BytesIO
+import matplotlib
+matplotlib.use("Agg")
 
 app = Flask(__name__)
 app.secret_key = "ordnung"
@@ -286,17 +289,42 @@ def resetdb():
     db.session.commit()
     return redirect(url_for("index"))
 
+
 @app.route("/insight/<int:room_id>")
 def analyze(room_id):
     room = Room.query.get_or_404(room_id)
     data = getpointsperday(room_id)
     x = list(data.keys())
     y1 = [data[i][0] for i in data.keys()]
-    plt.scatter(x, y1)
-    plt.xlabel("Tag")
-    plt.ylabel("Punkte")
-    plt.title(room.name)
-    plt.show()
+    y2 = [data[i][1] for i in data.keys()]
+    y3 = [data[i][2] for i in data.keys()]
+
+    
+    fig, ax = plt.subplots()
+    ax.scatter(x, y1, label="Revier", color="C0", marker="o")
+    ax.plot(x, y1, color="C0", linestyle="--", alpha=0.6)
+
+    ax.scatter(x, y2, label="Zimmer Vormittag", color="C1", marker="o")
+    ax.plot(x, y2, color="C1", linestyle="-.", alpha=0.6)
+
+    ax.scatter(x, y3, label="Zimmer Nachmittag", color="C2", marker="o")
+    ax.plot(x, y3, color="C2", linestyle="-.", alpha=0.6)
+
+    ax.set_xlabel("Tag")
+    ax.set_ylabel("Punkte")
+    ax.set_title(room.name)
+    fig.tight_layout()
+
+    buf = BytesIO()
+    fig.savefig(buf, format="png")
+    plt.close(fig)
+    buf.seek(0)
+    return send_file(
+        buf,
+        mimetype="image/png",
+        as_attachment=True,
+        download_name=f"{room_id}_insight.png"
+    )
 
         
     
