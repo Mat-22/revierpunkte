@@ -285,6 +285,15 @@ def resetdb():
     db.session.commit()
     return redirect(url_for("index"))
 
+@app.route("/insight")
+def analyze():
+    rooms = Room.query.all()
+    data = dict()
+    for room in rooms:
+        data[room] = getpointsperday(room.id)
+    
+
+
 if __name__ == '__main__':
     setup_db()
     app.run(debug=False, host="0.0.0.0", port=PORT)
