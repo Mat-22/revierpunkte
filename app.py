@@ -313,6 +313,7 @@ def analyze(room_id):
     ax.set_xlabel("Tag")
     ax.set_ylabel("Punkte")
     ax.set_title(room.name)
+    ax.legend()
     fig.tight_layout()
 
     buf = BytesIO()
@@ -325,9 +326,6 @@ def analyze(room_id):
         as_attachment=True,
         download_name=f"{room_id}_insight.png"
     )
-
-        
-    
 
 
 if __name__ == '__main__':
