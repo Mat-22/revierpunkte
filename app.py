@@ -295,9 +295,9 @@ def analyze(room_id):
     room = Room.query.get_or_404(room_id)
     data = getpointsperday(room_id)
     x = list(data.keys())
-    y1 = [data[i][0] for i in data.keys()]
-    y2 = [data[i][1] for i in data.keys()]
-    y3 = [data[i][2] for i in data.keys()]
+    y1 = [data[i][0]*0.5 if i == "Donnerstag" else data[i][0] for i in data.keys()]
+    y2 = [data[i][1]*0.5 if i == "Donnerstag" else data[i][1] for i in data.keys()]
+    y3 = [data[i][2]*0.5 if i == "Donnerstag" else data[i][2] for i in data.keys()]
 
     
     fig, ax = plt.subplots()
