@@ -9,7 +9,7 @@ Die Anwendung wird von Flask gehostet und nutzt das Bootstrap-Framework
 
 # Abhängigkeiten
 + Natürlich `python`
-+ Python-Bibliotheken `flask, flask-login, flask_sqlalchemy, werkzeug`
++ Python-Bibliotheken `flask, flask-login, flask_sqlalchemy, werkzeug, matplotlib`
 + Die Datei `static/pw.txt` anlegen und ein Passwort in die erste Zeile hinzufügen
 
 # Ausführen
@@ -86,7 +86,7 @@ The application is hosted by Flask and uses the Bootstrap framework
 
 # Dependencies
 + Of course `python`
-+ Python libraries `flask, flask-login, flask_sqlalchemy, werkzeug`
++ Python libraries `flask, flask-login, flask_sqlalchemy, werkzeug, matplotlib`
 + Create the file `static/pw.txt` and add a password on the first line
 
 # Running
