@@ -8,6 +8,7 @@
                 <th>Platz</th>
                 <th>Zimmer</th>
                 <th>Punktestand</th>
+                <th>Insight</th>
             </tr>
         </thead>
         <tbody>
@@ -16,7 +17,7 @@
                 <td><span class="badge {% if loop.index == 1 %}bg-main text-white{% else %}bg-light text-dark{% endif %} fs-6">{{ loop.index }}</span></td>
                 <td class="fw-bold">{{ res.room.name }}</td>
                 <td class="text-main fs-5 fw-bold">{{ res.total }}</td>
-                <td class="text-main"><a href="/insight/{{ res.room.id }}">Download</a></td>
+                <td class="text-main"><a href="/insight/{{ res.room.id }}"><img src="static/data.svg"></a></td>
             </tr>
             {% endfor %}
         </tbody>
