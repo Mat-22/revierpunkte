@@ -6,6 +6,7 @@ from datetime import datetime
 import os
 import sys
 import socket
+import matplotlib.pyplot as plt
 
 app = Flask(__name__)
 app.secret_key = "ordnung"
@@ -285,12 +286,19 @@ def resetdb():
     db.session.commit()
     return redirect(url_for("index"))
 
-@app.route("/insight")
-def analyze():
-    rooms = Room.query.all()
-    data = dict()
-    for room in rooms:
-        data[room] = getpointsperday(room.id)
+@app.route("/insight/<int:room_id>")
+def analyze(room_id):
+    room = Room.query.get_or_404(room_id)
+    data = getpointsperday(room_id)
+    x = list(data.keys())
+    y1 = [data[i][0] for i in data.keys()]
+    plt.scatter(x, y1)
+    plt.xlabel("Tag")
+    plt.ylabel("Punkte")
+    plt.title(room.name)
+    plt.show()
+
+        
     
 
 
